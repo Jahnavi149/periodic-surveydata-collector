@@ -19,6 +19,8 @@ Task getSurveyTask(int surveyNumber) {
 
   // Add questions based on surveyNumber
   if (surveyNumber == 1) {
+    var earlyMorningSteps = getEarlyMorningSurveySteps();
+    print('Early Morning Survey Steps Count: ${earlyMorningSteps.length}');
     steps.addAll(getEarlyMorningSurveySteps());
   } else if (surveyNumber == 2) {
     steps.addAll(getMiddaySurveySteps());
@@ -115,9 +117,195 @@ List<Step> getEarlyMorningSurveySteps() {
         ],
       ),
     ),
-    // Add more questions as needed
+    QuestionStep(
+      title: 'How would you evaluate your sleep last night?',
+      answerFormat: SingleChoiceAnswerFormat(
+        textChoices: [
+          TextChoice(text: 'Extremely light', value: 'extremely_light'),
+          TextChoice(text: 'Very light', value: 'very_light'),
+          TextChoice(text: 'Light', value: 'light'),
+          TextChoice(text: 'Average', value: 'average'),
+          TextChoice(text: 'Deep', value: 'deep'),
+          TextChoice(text: 'Very deep', value: 'very_deep'),
+          TextChoice(text: 'Extremely deep', value: 'extremely_deep'),
+        ],
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, the idea of using alcohol has intruded upon my thoughts.',
+      answerFormat: SingleChoiceAnswerFormat(
+        textChoices: [
+          TextChoice(text: 'Strongly disagree', value: 'strongly_disagree'),
+          TextChoice(text: 'Somewhat disagree', value: 'somewhat_disagree'),
+          TextChoice(text: 'Neither disagree nor agree', value: 'neutral'),
+          TextChoice(text: 'Somewhat agree', value: 'somewhat_agree'),
+          TextChoice(text: 'Strongly agree', value: 'strongly_agree'),
+        ],
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, I have missed the feeling alcohol can give me.',
+      answerFormat: SingleChoiceAnswerFormat(
+        textChoices: [
+          TextChoice(text: 'Strongly disagree', value: 'strongly_disagree'),
+          TextChoice(text: 'Somewhat disagree', value: 'somewhat_disagree'),
+          TextChoice(text: 'Neither disagree nor agree', value: 'neutral'),
+          TextChoice(text: 'Somewhat agree', value: 'somewhat_agree'),
+          TextChoice(text: 'Strongly agree', value: 'strongly_agree'),
+        ],
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, I have thought about how satisfying alcohol can be.',
+      answerFormat: SingleChoiceAnswerFormat(
+        textChoices: [
+          TextChoice(text: 'Strongly disagree', value: 'strongly_disagree'),
+          TextChoice(text: 'Somewhat disagree', value: 'somewhat_disagree'),
+          TextChoice(text: 'Neither disagree nor agree', value: 'neutral'),
+          TextChoice(text: 'Somewhat agree', value: 'somewhat_agree'),
+          TextChoice(text: 'Strongly agree', value: 'strongly_agree'),
+        ],
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, how FREQUENT are your alcohol CRAVINGS? (0 = No Cravings, 10 = Very Frequent)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, how INTENSE are your alcohol CRAVINGS? (0 = No Cravings, 10 = Very Intense)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Last night I had a dream about alcohol.',
+      answerFormat: SingleChoiceAnswerFormat(
+        textChoices: [
+          TextChoice(text: 'Not that I remember', value: 'not_remember'),
+          TextChoice(text: 'Yes, perhaps one dream', value: 'one_dream'),
+          TextChoice(text: 'Yes, more than one', value: 'more_than_one'),
+        ],
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt ANGRY? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt ENTHUSIASTIC? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt NERVOUS? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt GUILTY? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt SAD? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt CALM? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt HAPPY? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt TIRED? (0 = Not at All, 10 = Very)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt any physical discomfort? (0 = None, 10 = Very Intense)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Since waking, have you felt any physical pain? (0 = None, 10 = Very Intense)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Right now, do you feel that you can cope with things? (0 = Not at All, 10 = Very Much)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
+    QuestionStep(
+      title: 'Right now, do you feel that you’re on top of things? (0 = Not at All, 10 = Very Much)',
+      answerFormat: ScaleAnswerFormat(
+        maximumValue: 10,
+        minimumValue: 0,
+        defaultValue: 5,
+        step: 1,
+      ),
+    ),
   ];
 }
+
 
 /// Returns the list of steps for the Midday Survey.
 List<Step> getMiddaySurveySteps() {
