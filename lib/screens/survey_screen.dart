@@ -17,7 +17,7 @@ class SurveyScreen extends StatelessWidget {
     return Scaffold(
       body: SurveyKit(
         onResult: (SurveyResult result) async {
-          await survey_service.handleSurveyResult(result, surveyNumber, selectedDate);
+          await survey_service.handleSurveyResult(result, surveyNumber, selectedDate, context);
           Navigator.pop(context);
         },
         task: survey_service.getSurveyTask(surveyNumber),
