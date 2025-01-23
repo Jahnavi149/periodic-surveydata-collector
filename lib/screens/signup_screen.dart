@@ -14,7 +14,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (_userIdController.text.isNotEmpty) {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('user_id', _userIdController.text);
-      
+      await prefs.setBool('is_first_time', false);
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
