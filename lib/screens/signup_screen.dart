@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'welcome_screen.dart';
+import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
+import 'package:http/http.dart' as http;
+
 
 class SignUpScreen extends StatefulWidget {
   @override
@@ -10,8 +13,28 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _userIdController = TextEditingController();
 
+  Future<void> registerUser(String username) async {
+    final url = Uri.parse('$baseUrl/register_user/');  // Updated URL
+
+    final response = await http.post(
+      url,
+      body: {'username': username},
+    );
+
+    if (response.statusCode == 200) {
+      print('User registered successfully');
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString('user_id', username);
+    } else if (response.statusCode == 400) {
+      print('User already registered');
+    } else {
+      print('Failed to register user: ${response.body}');
+    }
+  }
+
   Future<void> _saveUserId() async {
     if (_userIdController.text.isNotEmpty) {
+      await registerUser(_userIdController.text);  // Register user before saving
       SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString('user_id', _userIdController.text);
       await prefs.setBool('is_first_time', false);

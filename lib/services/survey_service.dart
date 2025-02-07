@@ -10,6 +10,8 @@ import 'package:ema_survey_app/screens/home_screen.dart';
 import 'package:ema_survey_app/surveys/early_morning_survey.dart' as morning_survey;
 import 'package:ema_survey_app/surveys/midday_survey.dart' as midday_survey;
 import 'package:ema_survey_app/surveys/end_of_day_survey.dart' as end_of_day_survey;
+import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
+
 
 /// Returns a survey task based on the provided survey number.
 Task getSurveyTask(int surveyNumber) {
@@ -48,6 +50,35 @@ Task getSurveyTask(int surveyNumber) {
   );
 
   return OrderedTask(id: TaskIdentifier(), steps: steps);
+}
+
+Future<bool> sendSurveyResponse(
+  String username, String date, String time, String response) async {
+  
+  final url = Uri.parse('$baseUrl/send_survey_response/'); // Updated URL
+  
+  try {
+    var res = await http.post(
+      url,
+      body: {
+        'username': username,
+        'survey_date': date,
+        'survey_time': time,
+        'response': response,
+      },
+    );
+
+    if (res.statusCode == 200) {
+      print('Survey response submitted');
+      return true;
+    } else {
+      print('Failed to submit response: ${res.body}');
+      return false;
+    }
+  } catch (e) {
+    print('Error submitting response: $e');
+    return false;
+  }
 }
 
 /// Handles the survey result by saving responses and uploading them to the server.
@@ -89,27 +120,44 @@ Future<void> handleSurveyResult(
   await file.writeAsString(csv);
 
   print('Survey data saved locally at: $filePath');
+  // Send to server
+  for (var row in csvData) {
+    await sendSurveyResponse(userId, selectedDate.toIso8601String(), "N/A", row[1]);
+  }
 
   // Navigate back to HomeScreen
   material.Navigator.pushReplacement(context, material.MaterialPageRoute(builder: (context) => HomeScreen()));
 
   // Check internet connection and upload file if online
-  await checkAndUploadPendingFiles(userFolderPath);
+  await checkAndUploadPendingFiles();
 }
 
-/// Checks internet connection and uploads pending survey files.
-Future<void> checkAndUploadPendingFiles(String userFolderPath) async {
+Future<void> checkAndUploadPendingFiles() async {
   var connectivityResult = await Connectivity().checkConnectivity();
   if (connectivityResult != ConnectivityResult.none) {
     print('Internet is available. Uploading pending survey files...');
+    
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('user_id');
+    if (userId == null) return;
+
+    Directory appDocDir = await getApplicationDocumentsDirectory();
+    String userFolderPath = '${appDocDir.path}/$userId';
     Directory userFolder = Directory(userFolderPath);
+
+    if (!userFolder.existsSync()) return;
 
     List<FileSystemEntity> files = userFolder.listSync();
     for (var file in files) {
       if (file is File && file.path.endsWith('.csv')) {
-        bool uploaded = await uploadFileToServer(file);
-        if (uploaded) {
-          file.deleteSync(); // Remove file after successful upload
+        List<List<dynamic>> csvData =
+            const CsvToListConverter().convert(await file.readAsString());
+
+        for (var row in csvData.skip(1)) {
+          bool uploaded = await sendSurveyResponse(
+            userId, row[0].toString(), row[1].toString(), row[2].toString());
+          
+          if (uploaded) file.deleteSync();
         }
       }
     }
@@ -138,5 +186,22 @@ Future<bool> uploadFileToServer(File file) async {
   } catch (e) {
     print('Error uploading file: $e');
     return false;
+  }
+}
+
+Future<void> registerUser(String username) async {
+  String url = 'http://music.ghasemzadeh.com:7000/r61/register_user/';
+
+  final response = await http.post(
+    Uri.parse(url),
+    body: {'username': username},
+  );
+
+  if (response.statusCode == 200) {
+    print('User registered successfully');
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setString('user_id', username);
+  } else {
+    print('Error: ${response.body}');
   }
 }
