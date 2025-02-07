@@ -182,9 +182,14 @@ List<Step> getEndOfDaySurveySteps() {
         textChoices: [
           TextChoice(text: 'AA', value: 'aa'),
           TextChoice(text: 'NA', value: 'na'),
-          TextChoice(text: 'Other (please specify)', value: 'other'),
+          TextChoice(text: 'Other', value: 'other'),
         ],
       ),
+    ),
+    QuestionStep(
+      title: 'Please specify (if you selected "Other"):',
+      answerFormat: TextAnswerFormat(),
+      isOptional: true, // This allows skipping if "Other" is not selected
     ),
     QuestionStep(
       title: 'How useful was the meeting for you? (0 = Not at All, 10 = Very)',
