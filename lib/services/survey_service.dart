@@ -91,6 +91,20 @@ Future<void> handleSurveyResult(
   SharedPreferences prefs = await SharedPreferences.getInstance();
   String? userId = prefs.getString('user_id') ?? "default_user"; // Get user ID
 
+  // Determine survey time based on `surveyNumber`
+  String surveyTime;
+  if (surveyNumber == 1) {
+    surveyTime = "early_morning";
+  } else if (surveyNumber == 2) {
+    surveyTime = "midday_1";
+  } else if (surveyNumber == 3) {
+    surveyTime = "midday_2";
+  } else if (surveyNumber == 4) {
+    surveyTime = "end_of_day";
+  } else {
+    surveyTime = "unknown"; // Fallback in case of an invalid survey number
+  }
+
   // Convert survey result to CSV format
   List<List<String>> csvData = [
     ['Question', 'Answer'],
@@ -120,13 +134,15 @@ Future<void> handleSurveyResult(
   await file.writeAsString(csv);
 
   print('Survey data saved locally at: $filePath');
-  // Send to server
+
+  // Send to server with correct survey time
   for (var row in csvData) {
-    await sendSurveyResponse(userId, selectedDate.toIso8601String(), "N/A", row[1]);
+    await sendSurveyResponse(userId, selectedDate.toIso8601String(), surveyTime, row[1]);
   }
 
   // Navigate back to HomeScreen
-  material.Navigator.pushReplacement(context, material.MaterialPageRoute(builder: (context) => HomeScreen()));
+  material.Navigator.pushReplacement(
+      context, material.MaterialPageRoute(builder: (context) => HomeScreen()));
 
   // Check internet connection and upload file if online
   await checkAndUploadPendingFiles();
