@@ -4,10 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart' as material;
 import 'package:ema_survey_app/screens/home_screen.dart';
-import 'package:ema_survey_app/surveys/early_morning_survey.dart' as morning_survey;
+import 'package:ema_survey_app/surveys/early_morning_survey.dart'
+    as morning_survey;
 import 'package:ema_survey_app/surveys/midday_survey.dart' as midday_survey;
-import 'package:ema_survey_app/surveys/end_of_day_survey.dart' as end_of_day_survey;
+import 'package:ema_survey_app/surveys/end_of_day_survey.dart'
+    as end_of_day_survey;
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
+import 'package:ema_survey_app/surveys/stress_survey.dart' as stress_survey;
 import 'package:ema_survey_app/services/notification_service.dart';
 
 /// Returns a survey task based on the provided survey number.
@@ -41,12 +44,43 @@ Task getSurveyTask(int surveyNumber) {
   return OrderedTask(id: TaskIdentifier(), steps: steps);
 }
 
+Task getStressSurveyTask(SurveyController surveyController) {
+  List<Step> steps = [];
+
+  // Add an instruction step
+  steps.add(
+    InstructionStep(
+      title: 'Stress Survey',
+      text: 'Please answer the following questions about stress.',
+      buttonText: 'Start',
+    ),
+  );
+
+  // Add Stress Survey Questions
+  steps.addAll(stress_survey.getStressSurveySteps(surveyController));
+
+  // Add a completion step
+  steps.add(
+    CompletionStep(
+      stepIdentifier: StepIdentifier(id: 'completion_step'),
+      title: 'Survey Completed',
+      text: 'Thank you for your participation!',
+      buttonText: 'Finish',
+    ),
+  );
+
+  return OrderedTask(id: TaskIdentifier(), steps: steps);
+}
+
 /// Extracts an answer from a QuestionResult.
 String _extractAnswer(dynamic result) {
   if (result == null) return "No Response";
 
   if (result is List) {
-    return result.map((choice) => choice is TextChoice ? choice.value : choice.toString()).join(", ");
+    return result
+        .map(
+            (choice) => choice is TextChoice ? choice.value : choice.toString())
+        .join(", ");
   } else if (result is TextChoice) {
     return result.value;
   } else {
@@ -65,13 +99,19 @@ Future<void> handleSurveyResult(
   String? userId = prefs.getString('user_id') ?? "default_user";
 
   // Determine survey time
-  final surveyTimes = {1: "early_morning", 2: "midday_1", 3: "midday_2", 4: "end_of_day"};
+  final surveyTimes = {
+    1: "early_morning",
+    2: "midday_1",
+    3: "midday_2",
+    4: "end_of_day"
+  };
   String surveyTime = surveyTimes[surveyNumber] ?? "unknown";
 
   // Cancel notifications when survey is completed
   await NotificationService.cancelSurveyNotifications(surveyNumber);
 
-  print("Survey completed: $surveyTime with ${result.results.length} responses.");
+  print(
+      "Survey completed: $surveyTime with ${result.results.length} responses.");
 
   // Process responses and filter out non-survey related entries
   List<Map<String, String>> responses = [];
@@ -92,7 +132,7 @@ Future<void> handleSurveyResult(
       }
 
       responses.add({"question": questionId, "answer": answer});
-        }
+    }
   }
 
   // Convert responses to JSON string
@@ -100,26 +140,27 @@ Future<void> handleSurveyResult(
   print("📢 Final Survey Response JSON: $formattedResponse");
 
   // Send to server
-  bool uploadSuccess = await sendSurveyResponse(userId, selectedDate.toIso8601String(), surveyTime, formattedResponse);
+  bool uploadSuccess = await sendSurveyResponse(
+      userId, selectedDate.toIso8601String(), surveyTime, formattedResponse);
 
   if (!uploadSuccess) {
     print("Upload failed. Retrying later.");
-    await saveSurveyLocally(userId, surveyNumber, selectedDate, formattedResponse);
+    await saveSurveyLocally(
+        userId, surveyNumber, selectedDate, formattedResponse);
   }
 
   // Navigate back to HomeScreen
-  material.Navigator.pushReplacement(
-    context,
-    material.MaterialPageRoute(builder: (context) => HomeScreen()),
-  );
+  // material.Navigator.pushReplacement(
+  //   context,
+  //   material.MaterialPageRoute(builder: (context) => HomeScreen()),
+  // );
 }
 
 /// Sends the survey response to the server.
 Future<bool> sendSurveyResponse(
-  String username, String date, String time, String response) async {
-  
+    String username, String date, String time, String response) async {
   final url = Uri.parse('$baseUrl/send_survey_response/');
-  
+
   try {
     var res = await http.post(
       url,
@@ -130,7 +171,7 @@ Future<bool> sendSurveyResponse(
         'username': username,
         'survey_date': date,
         'survey_time': time,
-        'response': response,  // Already formatted JSON string
+        'response': response, // Already formatted JSON string
       }),
     );
 
@@ -148,7 +189,8 @@ Future<bool> sendSurveyResponse(
 }
 
 /// Saves survey response locally if the internet is unavailable.
-Future<void> saveSurveyLocally(String userId, int surveyNumber, DateTime selectedDate, String response) async {
+Future<void> saveSurveyLocally(String userId, int surveyNumber,
+    DateTime selectedDate, String response) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   await prefs.setString('pending_survey_$surveyNumber', response);
   print('📌 Survey data saved locally for retry.');
