@@ -11,6 +11,7 @@ import 'package:ema_survey_app/surveys/early_morning_survey.dart' as morning_sur
 import 'package:ema_survey_app/surveys/midday_survey.dart' as midday_survey;
 import 'package:ema_survey_app/surveys/end_of_day_survey.dart' as end_of_day_survey;
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
+import 'package:ema_survey_app/services/notification_service.dart';
 
 
 /// Returns a survey task based on the provided survey number.
@@ -93,17 +94,29 @@ Future<void> handleSurveyResult(
 
   // Determine survey time based on `surveyNumber`
   String surveyTime;
+  int notificationId;
   if (surveyNumber == 1) {
     surveyTime = "early_morning";
+    notificationId = 1;
   } else if (surveyNumber == 2) {
     surveyTime = "midday_1";
+    notificationId = 2;
   } else if (surveyNumber == 3) {
     surveyTime = "midday_2";
+    notificationId = 3;
   } else if (surveyNumber == 4) {
     surveyTime = "end_of_day";
+    notificationId = 4;
   } else {
     surveyTime = "unknown"; // Fallback in case of an invalid survey number
+    notificationId = 0;
   }
+
+  // Cancel notifications when the survey is completed
+  if (notificationId != 0) {
+    await NotificationService.cancelSurveyNotifications(notificationId);
+  }
+  print('Survey completed: $surveyTime');
 
   // Convert survey result to CSV format
   List<List<String>> csvData = [
