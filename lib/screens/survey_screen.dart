@@ -39,7 +39,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
                 print("Result: ${r.runtimeType} - ${r}");
               }
               await survey_service.handleSurveyResult(
-                  result, surveyNumber, selectedDate, context);
+                  result, widget.surveyNumber, widget.selectedDate, context);
               Navigator.pop(context);
             }
           },
