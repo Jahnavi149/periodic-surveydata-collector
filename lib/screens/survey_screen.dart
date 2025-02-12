@@ -34,8 +34,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
                 });
               });
             } else {
+              print("SurveyKit returned ${result.results.length} results");
+              for (var r in result.results) {
+                print("Result: ${r.runtimeType} - ${r}");
+              }
               await survey_service.handleSurveyResult(
-                  result, widget.surveyNumber, widget.selectedDate, context);
+                  result, surveyNumber, selectedDate, context);
               Navigator.pop(context);
             }
           },

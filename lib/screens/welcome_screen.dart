@@ -3,7 +3,7 @@ import 'home_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final String userId;
-  WelcomeScreen({required this.userId});
+  const WelcomeScreen({required this.userId, Key? key}) : super(key: key);
 
   @override
   _WelcomeScreenState createState() => _WelcomeScreenState();
