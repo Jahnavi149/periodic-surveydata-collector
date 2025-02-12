@@ -7,11 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart' as material;
 import 'package:ema_survey_app/screens/home_screen.dart';
-import 'package:ema_survey_app/surveys/early_morning_survey.dart' as morning_survey;
+import 'package:ema_survey_app/surveys/early_morning_survey.dart'
+    as morning_survey;
 import 'package:ema_survey_app/surveys/midday_survey.dart' as midday_survey;
-import 'package:ema_survey_app/surveys/end_of_day_survey.dart' as end_of_day_survey;
+import 'package:ema_survey_app/surveys/end_of_day_survey.dart'
+    as end_of_day_survey;
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
-
+import 'package:ema_survey_app/surveys/stress_survey.dart' as stress_survey;
 
 /// Returns a survey task based on the provided survey number.
 Task getSurveyTask(int surveyNumber) {
@@ -52,11 +54,38 @@ Task getSurveyTask(int surveyNumber) {
   return OrderedTask(id: TaskIdentifier(), steps: steps);
 }
 
+Task getStressSurveyTask(SurveyController surveyController) {
+  List<Step> steps = [];
+
+  // Add an instruction step
+  steps.add(
+    InstructionStep(
+      title: 'Stress Survey',
+      text: 'Please answer the following questions about stress.',
+      buttonText: 'Start',
+    ),
+  );
+
+  // Add Stress Survey Questions
+  steps.addAll(stress_survey.getStressSurveySteps(surveyController));
+
+  // Add a completion step
+  steps.add(
+    CompletionStep(
+      stepIdentifier: StepIdentifier(id: 'completion_step'),
+      title: 'Survey Completed',
+      text: 'Thank you for your participation!',
+      buttonText: 'Finish',
+    ),
+  );
+
+  return OrderedTask(id: TaskIdentifier(), steps: steps);
+}
+
 Future<bool> sendSurveyResponse(
-  String username, String date, String time, String response) async {
-  
+    String username, String date, String time, String response) async {
   final url = Uri.parse('$baseUrl/send_survey_response/'); // Updated URL
-  
+
   try {
     var res = await http.post(
       url,
@@ -122,11 +151,13 @@ Future<void> handleSurveyResult(
   print('Survey data saved locally at: $filePath');
   // Send to server
   for (var row in csvData) {
-    await sendSurveyResponse(userId, selectedDate.toIso8601String(), "N/A", row[1]);
+    await sendSurveyResponse(
+        userId, selectedDate.toIso8601String(), "N/A", row[1]);
   }
 
   // Navigate back to HomeScreen
-  material.Navigator.pushReplacement(context, material.MaterialPageRoute(builder: (context) => HomeScreen()));
+  material.Navigator.pushReplacement(
+      context, material.MaterialPageRoute(builder: (context) => HomeScreen()));
 
   // Check internet connection and upload file if online
   await checkAndUploadPendingFiles();
@@ -136,7 +167,7 @@ Future<void> checkAndUploadPendingFiles() async {
   var connectivityResult = await Connectivity().checkConnectivity();
   if (connectivityResult != ConnectivityResult.none) {
     print('Internet is available. Uploading pending survey files...');
-    
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('user_id');
     if (userId == null) return;
@@ -155,8 +186,8 @@ Future<void> checkAndUploadPendingFiles() async {
 
         for (var row in csvData.skip(1)) {
           bool uploaded = await sendSurveyResponse(
-            userId, row[0].toString(), row[1].toString(), row[2].toString());
-          
+              userId, row[0].toString(), row[1].toString(), row[2].toString());
+
           if (uploaded) file.deleteSync();
         }
       }
@@ -168,7 +199,8 @@ Future<void> checkAndUploadPendingFiles() async {
 
 /// Uploads the given file to the Django server.
 Future<bool> uploadFileToServer(File file) async {
-  String url = 'https://your-django-server.com/upload/'; // Replace with actual server URL
+  String url =
+      'https://your-django-server.com/upload/'; // Replace with actual server URL
 
   try {
     var request = http.MultipartRequest('POST', Uri.parse(url));
