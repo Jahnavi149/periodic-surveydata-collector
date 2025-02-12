@@ -150,10 +150,10 @@ Future<void> handleSurveyResult(
   }
 
   // Navigate back to HomeScreen
-  material.Navigator.pushReplacement(
-    context,
-    material.MaterialPageRoute(builder: (context) => HomeScreen()),
-  );
+  // material.Navigator.pushReplacement(
+  //   context,
+  //   material.MaterialPageRoute(builder: (context) => HomeScreen()),
+  // );
 }
 
 /// Sends the survey response to the server.

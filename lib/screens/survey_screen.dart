@@ -28,6 +28,13 @@ class _SurveyScreenState extends State<SurveyScreen> {
         child: SurveyKit(
           onResult: (SurveyResult result) async {
             if (!isMainSurveyCompleted) {
+              print(
+                  "SurveyKit !isMainSurveyCompleted returned ${result.results.length} results");
+              for (var r in result.results) {
+                print("Result: ${r.runtimeType} - ${r}");
+              }
+              await survey_service.handleSurveyResult(
+                  result, widget.surveyNumber, widget.selectedDate, context);
               Future.delayed(Duration(milliseconds: 500), () {
                 setState(() {
                   isMainSurveyCompleted = true;

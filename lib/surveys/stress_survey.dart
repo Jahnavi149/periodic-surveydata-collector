@@ -86,7 +86,7 @@ List<survey_kit.Step> getStressSurveySteps(
       ),
     ),
     survey_kit.QuestionStep(
-      stepIdentifier: survey_kit.StepIdentifier(id: 'stress_coping_methods'),
+      stepIdentifier: survey_kit.StepIdentifier(id: 'stress_coping'), //
       title: 'Did you use anything else to deal with this stress?',
       answerFormat: survey_kit.SingleChoiceAnswerFormat(
         textChoices: [
@@ -96,7 +96,7 @@ List<survey_kit.Step> getStressSurveySteps(
       ),
     ),
     survey_kit.QuestionStep(
-      stepIdentifier: survey_kit.StepIdentifier(id: 'coping_methods_details'),
+      stepIdentifier: survey_kit.StepIdentifier(id: 'coping_details'), //
       title: 'What else did you do to deal with this stress?',
       answerFormat: survey_kit.TextAnswerFormat(),
     ),
