@@ -17,6 +17,10 @@ class SurveyScreen extends StatelessWidget {
     return Scaffold(
       body: SurveyKit(
         onResult: (SurveyResult result) async {
+          print("SurveyKit returned ${result.results.length} results");
+          for (var r in result.results) {
+            print("Result: ${r.runtimeType} - ${r}");
+          }
           await survey_service.handleSurveyResult(result, surveyNumber, selectedDate, context);
           Navigator.pop(context);
         },
