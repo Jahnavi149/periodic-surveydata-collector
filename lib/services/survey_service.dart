@@ -1,9 +1,6 @@
-import 'dart:io';
 import 'dart:convert';
 import 'package:survey_kit/survey_kit.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart' as material;
 import 'package:ema_survey_app/screens/home_screen.dart';
@@ -80,24 +77,22 @@ Future<void> handleSurveyResult(
   List<Map<String, String>> responses = [];
 
   for (var step in result.results.whereType<StepResult>()) {
-    if (step.results == null || step.results!.isEmpty) continue; // Skip empty responses
+    if (step.results.isEmpty) continue; // Skip empty responses
 
-    for (var res in step.results!) {
-      if (res is QuestionResult) {
-        final questionId = res.id?.id ?? "Unknown Question";
-        final answer = _extractAnswer(res.result);
+    for (var res in step.results) {
+      final questionId = res.id?.id ?? "Unknown Question";
+      final answer = _extractAnswer(res.result);
 
-        // ✅ Filter out:
-        // - First step (UUID-like ID)
-        // - Last step (completion step)
-        if (questionId.length > 20 || questionId == "completion_step") {
-          print("⚠️ Skipping non-survey question: $questionId");
-          continue;
-        }
-
-        responses.add({"question": questionId, "answer": answer});
+      // ✅ Filter out:
+      // - First step (UUID-like ID)
+      // - Last step (completion step)
+      if (questionId.length > 20 || questionId == "completion_step") {
+        print("⚠️ Skipping non-survey question: $questionId");
+        continue;
       }
-    }
+
+      responses.add({"question": questionId, "answer": answer});
+        }
   }
 
   // Convert responses to JSON string
