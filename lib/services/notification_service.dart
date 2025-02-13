@@ -34,7 +34,7 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 30; i++) {
       await _notificationsPlugin.zonedSchedule(
         id + i, // Unique ID for each notification
         title,
@@ -49,9 +49,9 @@ class NotificationService {
             enableVibration: true,
           ),
         ),
-        androidAllowWhileIdle: true,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // ✅ Required
       );
     }
   }
