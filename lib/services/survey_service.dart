@@ -3,9 +3,11 @@ import 'package:survey_kit/survey_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart' as material;
-import 'package:ema_survey_app/surveys/early_morning_survey.dart' as morning_survey;
+import 'package:ema_survey_app/surveys/early_morning_survey.dart'
+    as morning_survey;
 import 'package:ema_survey_app/surveys/midday_survey.dart' as midday_survey;
-import 'package:ema_survey_app/surveys/end_of_day_survey.dart' as end_of_day_survey;
+import 'package:ema_survey_app/surveys/end_of_day_survey.dart'
+    as end_of_day_survey;
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
 import 'package:ema_survey_app/surveys/stress_survey.dart' as stress_survey;
 import 'package:ema_survey_app/services/notification_service.dart';
@@ -38,7 +40,27 @@ Task getSurveyTask(int surveyNumber) {
     ),
   );
 
-  return OrderedTask(id: TaskIdentifier(), steps: steps);
+  // Create a NavigableOrderedTask
+  var task = NavigableTask(id: TaskIdentifier(), steps: steps);
+
+  // Ensure we have the correct step identifiers
+  StepIdentifier tsMeetId = StepIdentifier(id: 'TSmeet');
+  StepIdentifier dayMeaningfulId = StepIdentifier(id: 'Day_meaningful');
+
+  // Navigation rule: If user selects "No" for 'TSmeet', skip to 'Day_meaningful'
+  task.addNavigationRule(
+    forTriggerStepIdentifier: tsMeetId,
+    navigationRule: ConditionalNavigationRule(
+      resultToStepIdentifierMapper: (input) {
+        if (input == 'no') {
+          return dayMeaningfulId; // Skip all other questions and go to 'Day_meaningful'
+        }
+        return null; // Continue normally
+      },
+    ),
+  );
+
+  return task;
 }
 
 Task getStressSurveyTask(SurveyController surveyController) {
@@ -66,7 +88,56 @@ Task getStressSurveyTask(SurveyController surveyController) {
     ),
   );
 
-  return OrderedTask(id: TaskIdentifier(), steps: steps);
+  // Create a NavigableOrderedTask
+  var task = NavigableTask(id: TaskIdentifier(), steps: steps);
+
+  // Ensure we have the correct step identifiers
+  StepIdentifier stressQuestionId = StepIdentifier(id: 'stress_question');
+  StepIdentifier musicListeningId = StepIdentifier(id: 'music_listening');
+  StepIdentifier stressCopingId = StepIdentifier(id: 'stress_coping');
+  StepIdentifier completionId = StepIdentifier(id: 'completion_step');
+  StepIdentifier stressResolution = StepIdentifier(id: 'stress_resolution');
+
+  // Navigation rule: If user selects "No" for 'stress_question', skip to completion
+  task.addNavigationRule(
+    forTriggerStepIdentifier: stressQuestionId,
+    navigationRule: ConditionalNavigationRule(
+      resultToStepIdentifierMapper: (input) {
+        if (input == 'no') {
+          return completionId; // Skip all other questions and go to completion
+        }
+        return null; // Continue normally
+      },
+    ),
+  );
+
+  // Navigation rule: If user selects "No" for 'music_listening', skip 'music_effect'
+  task.addNavigationRule(
+    forTriggerStepIdentifier: musicListeningId,
+    navigationRule: ConditionalNavigationRule(
+      resultToStepIdentifierMapper: (input) {
+        if (input == 'no') {
+          return stressCopingId; // Skip 'music_effect' and go to next relevant step
+        }
+        return null; // Continue to 'music_effect' if "Yes" or "I can't remember"
+      },
+    ),
+  );
+
+  // Navigation rule: If user selects "No" for 'stress_coping', skip 'coping_details'
+  task.addNavigationRule(
+    forTriggerStepIdentifier: stressCopingId,
+    navigationRule: ConditionalNavigationRule(
+      resultToStepIdentifierMapper: (input) {
+        if (input == 'no') {
+          return stressResolution; // Skip 'coping_details' and go to next relevant step
+        }
+        return null; // Continue to 'coping_details' if "Yes"
+      },
+    ),
+  );
+
+  return task;
 }
 
 /// Extracts an answer from a QuestionResult.
