@@ -16,7 +16,7 @@ class EmotionSelectionStep extends survey_kit.Step {
       stepIdentifier: stepIdentifier,
       surveyController: surveyController,
       onResultChange: (result) {
-        print(result.valueIdentifier);
+        print("User clicked at: ${result.valueIdentifier}");
       },
     );
   }
@@ -47,19 +47,28 @@ class EmotionSelectionWidget extends flutter.StatefulWidget {
 
 class _EmotionSelectionWidgetState
     extends flutter.State<EmotionSelectionWidget> {
-  String? selectedEmotion;
+  flutter.Offset? selectedCoordinates;
 
-  void _selectEmotion(String emotion) {
+  void _selectCoordinates(flutter.Offset tapPosition, flutter.Size imageSize) {
+    // Image is now square (521x521), normalize accordingly
+    double normalizedX = (tapPosition.dx / imageSize.width) * 10;
+    double normalizedY =
+        ((imageSize.height - tapPosition.dy) / imageSize.height) *
+            10; // Corrected Y-mapping
+
+    String coordinates =
+        "X: ${normalizedX.toStringAsFixed(2)}, Y: ${normalizedY.toStringAsFixed(2)}";
+
     setState(() {
-      selectedEmotion = emotion;
+      selectedCoordinates = flutter.Offset(normalizedX, normalizedY);
     });
 
     final result = survey_kit.SingleChoiceQuestionResult(
       id: widget.stepIdentifier,
       startDate: DateTime.now(),
       endDate: DateTime.now(),
-      valueIdentifier: emotion,
-      result: survey_kit.TextChoice(text: emotion, value: emotion),
+      valueIdentifier: coordinates,
+      result: survey_kit.TextChoice(text: coordinates, value: coordinates),
     );
 
     widget.onResultChange(result);
@@ -71,58 +80,40 @@ class _EmotionSelectionWidgetState
     return flutter.Column(
       children: [
         flutter.Text(
-          "Select how you were feeling:",
+          "Tap on the image to select your emotion:",
           style: flutter.TextStyle(
               fontSize: 18, fontWeight: flutter.FontWeight.bold),
         ),
-        flutter.Stack(
-          children: [
-            flutter.Image.asset('assets/stress_question.png'),
-            flutter.Positioned(
-              top: 50,
-              left: 50,
-              child: _emotionButton('High Arousal - Unpleasant'),
-            ),
-            flutter.Positioned(
-              top: 50,
-              right: 50,
-              child: _emotionButton('High Arousal - Pleasant'),
-            ),
-            flutter.Positioned(
-              bottom: 50,
-              left: 50,
-              child: _emotionButton('Low Arousal - Unpleasant'),
-            ),
-            flutter.Positioned(
-              bottom: 50,
-              right: 50,
-              child: _emotionButton('Low Arousal - Pleasant'),
-            ),
-          ],
+        flutter.Expanded(
+          child: flutter.LayoutBuilder(
+            builder: (context, constraints) {
+              return flutter.GestureDetector(
+                onTapDown: (details) {
+                  _selectCoordinates(
+                      details.localPosition, constraints.biggest);
+                },
+                child: flutter.Stack(
+                  children: [
+                    flutter.Image.asset(
+                      'assets/stress_question.png',
+                      fit: flutter.BoxFit.cover,
+                    ),
+                    if (selectedCoordinates != null)
+                      flutter.Positioned(
+                        left:
+                            selectedCoordinates!.dx / 10 * constraints.maxWidth,
+                        top: (1 - selectedCoordinates!.dy / 10) *
+                            constraints.maxHeight, // Corrected Y
+                        child: flutter.Icon(flutter.Icons.circle,
+                            color: flutter.Colors.red, size: 15),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ],
-    );
-  }
-
-  flutter.Widget _emotionButton(String emotion) {
-    return flutter.SizedBox(
-      height: 150,
-      width: 150,
-      child: flutter.OutlinedButton(
-        onPressed: () => _selectEmotion(emotion),
-        style: flutter.ButtonStyle(
-          backgroundColor:
-              flutter.MaterialStateProperty.all(flutter.Colors.transparent),
-          shape: flutter.MaterialStateProperty.all(
-            flutter.RoundedRectangleBorder(
-                borderRadius: flutter.BorderRadius.zero),
-          ),
-          side: flutter.MaterialStateProperty.all(
-            const flutter.BorderSide(color: flutter.Colors.transparent),
-          ),
-        ),
-        child: flutter.Text("", textAlign: flutter.TextAlign.center),
-      ),
     );
   }
 }
