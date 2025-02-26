@@ -4,7 +4,6 @@ import 'survey_screen.dart';
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../services/notification_service.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -23,7 +22,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _initializeApp() async {
     try {
       await fetchPendingSurveys();
-      await _scheduleSurveyNotifications();
     } catch (e) {
       print('Error initializing app: $e');
     }
@@ -53,42 +51,44 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Schedule survey notifications safely
-  Future<void> _scheduleSurveyNotifications() async {
-    try {
-      await NotificationService.scheduleSurveyNotification(
-        id: 1,
-        title: "Survey Reminder",
-        body: "Please complete your Early Morning Survey",
-        hour: 9,
-        minute: 0,
-      );
+  bool _isSurveyAvailable(int surveyNumber) {
+    DateTime now = DateTime.now();
+    int currentHour = now.hour;
 
-      await NotificationService.scheduleSurveyNotification(
-        id: 2,
-        title: "Survey Reminder",
-        body: "Please complete your Midday Survey 1",
-        hour: 11,
-        minute: 30,
-      );
+    switch (surveyNumber) {
+      case 1:
+        return currentHour >= 8 && currentHour < 10;
+      case 2:
+        return currentHour >= 12 && currentHour < 14;
+      case 3:
+        return currentHour >= 16 && currentHour < 18;
+      case 4:
+        return currentHour >= 20 && currentHour < 22;
+      default:
+        return false;
+    }
+  }
 
-      await NotificationService.scheduleSurveyNotification(
-        id: 3,
-        title: "Survey Reminder",
-        body: "Please complete your Midday Survey 2",
-        hour: 16,
-        minute: 30,
+  void _startSurvey(int surveyNumber) {
+    if (_isSurveyAvailable(surveyNumber)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => SurveyScreen(
+            surveyNumber: surveyNumber,
+            selectedDate: _selectedDate,
+          ),
+        ),
       );
-
-      await NotificationService.scheduleSurveyNotification(
-        id: 4,
-        title: "Survey Reminder",
-        body: "Please complete your End of Day Survey",
-        hour: 20,
-        minute: 0,
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Survey is only available during its designated time slot!",
+          ),
+          backgroundColor: Colors.red,
+        ),
       );
-    } catch (e) {
-      print('Error scheduling notifications: $e');
     }
   }
   
@@ -119,17 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding:
                         const EdgeInsets.symmetric(vertical: 4.0, horizontal: 16.0),
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SurveyScreen(
-                              surveyNumber: index + 1,
-                              selectedDate: _selectedDate,
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => _startSurvey(index + 1),
                       child: Text(
                         'EMA Survey ${index + 1} - ${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
                       ),
