@@ -57,6 +57,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
                   .getSurveyTask(widget.surveyNumber), // Start main survey
           surveyController: surveyController,
           themeData: Theme.of(context).copyWith(
+            // textTheme: Theme.of(context).textTheme.apply(
+            //       fontSizeFactor: 0.8, // Adjust to your liking
+            //       bodyColor: Colors.black,
+            //       displayColor: Colors.black,
+            //     ),
             primaryColor: Colors.cyan,
             appBarTheme: AppBarTheme(
               color: Colors.white,
