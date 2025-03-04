@@ -16,7 +16,7 @@ class EmotionSelectionStep extends survey_kit.Step {
       stepIdentifier: stepIdentifier,
       surveyController: surveyController,
       onResultChange: (result) {
-        print("User clicked at: ${result.valueIdentifier}");
+        print("User clicked at: \${result.valueIdentifier}");
       },
     );
   }
@@ -48,27 +48,29 @@ class EmotionSelectionWidget extends flutter.StatefulWidget {
 class _EmotionSelectionWidgetState
     extends flutter.State<EmotionSelectionWidget> {
   flutter.Offset? selectedCoordinates;
+  String? coordinates;
 
   void _selectCoordinates(flutter.Offset tapPosition, flutter.Size imageSize) {
-    // Image is now square (521x521), normalize accordingly
     double normalizedX = (tapPosition.dx / imageSize.width) * 10;
     double normalizedY =
-        ((imageSize.height - tapPosition.dy) / imageSize.height) *
-            10; // Corrected Y-mapping
-
-    String coordinates =
-        "X: ${normalizedX.toStringAsFixed(2)}, Y: ${normalizedY.toStringAsFixed(2)}";
+        ((imageSize.height - tapPosition.dy) / imageSize.height) * 10;
 
     setState(() {
       selectedCoordinates = flutter.Offset(normalizedX, normalizedY);
+      coordinates =
+          "X: \${normalizedX.toStringAsFixed(2)}, Y: \${normalizedY.toStringAsFixed(2)}";
     });
+  }
+
+  void _submitAnswer() {
+    if (coordinates == null) return;
 
     final result = survey_kit.SingleChoiceQuestionResult(
       id: widget.stepIdentifier,
       startDate: DateTime.now(),
       endDate: DateTime.now(),
-      valueIdentifier: coordinates,
-      result: survey_kit.TextChoice(text: coordinates, value: coordinates),
+      valueIdentifier: coordinates!,
+      result: survey_kit.TextChoice(text: coordinates!, value: coordinates!),
     );
 
     widget.onResultChange(result);
@@ -103,7 +105,7 @@ class _EmotionSelectionWidgetState
                         left:
                             selectedCoordinates!.dx / 10 * constraints.maxWidth,
                         top: (1 - selectedCoordinates!.dy / 10) *
-                            constraints.maxHeight, // Corrected Y
+                            constraints.maxHeight,
                         child: flutter.Icon(flutter.Icons.circle,
                             color: flutter.Colors.red, size: 15),
                       ),
@@ -111,6 +113,17 @@ class _EmotionSelectionWidgetState
                 ),
               );
             },
+          ),
+        ),
+        flutter.Padding(
+          padding: const flutter.EdgeInsets.all(50.0),
+          child: flutter.SizedBox(
+            width: 150,
+            height: 100,
+            child: flutter.ElevatedButton(
+              onPressed: coordinates != null ? _submitAnswer : null,
+              child: flutter.Text("Next"),
+            ),
           ),
         ),
       ],

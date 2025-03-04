@@ -18,7 +18,7 @@ List<survey_kit.Step> getStressSurveySteps(
     survey_kit.QuestionStep(
       stepIdentifier: survey_kit.StepIdentifier(id: 'stress_time'),
       title: 'Approximately what time did this occur?',
-      answerFormat: survey_kit.TextAnswerFormat(),
+      answerFormat: survey_kit.TimeAnswerFormat(),
     ),
     survey_kit.QuestionStep(
       stepIdentifier: survey_kit.StepIdentifier(id: 'marker_button'),
