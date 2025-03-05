@@ -60,9 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (currentHour >= 8 && currentHour < 10) {
       _availableSurvey = 1;
-    } else if (currentHour >= 12 && currentHour < 13) {
+    } else if (currentHour >= 12 && currentHour < 14) {
       _availableSurvey = 2;
-    } else if (currentHour >= 14 && currentHour < 18) {
+    } else if (currentHour >= 16 && currentHour < 18) {
       _availableSurvey = 3;
     } else if (currentHour >= 20 && currentHour < 22) {
       _availableSurvey = 4;
