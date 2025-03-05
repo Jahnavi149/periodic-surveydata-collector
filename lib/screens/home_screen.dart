@@ -111,12 +111,37 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Center(
                 child: _availableSurvey != null
                     ? Padding(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 8.0, horizontal: 16.0),
-                        child: ElevatedButton(
-                          onPressed: () => _startSurvey(_availableSurvey!),
-                          child: Text(
-                            'EMA Survey $_availableSurvey - ${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
+                        padding: const EdgeInsets.all(16.0),
+                        child: GestureDetector(
+                          onTap: () => _startSurvey(_availableSurvey!),
+                          child: Container(
+                            width: 220,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Colors.blue, Colors.lightBlueAccent],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 10,
+                                  spreadRadius: 2,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'EMA Survey $_availableSurvey',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
                       )
