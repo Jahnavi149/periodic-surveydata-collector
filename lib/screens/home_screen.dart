@@ -12,6 +12,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedDate = DateTime.now();
+  int? _availableSurvey; // Stores the currently available survey number
 
   @override
   void initState() {
@@ -22,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _initializeApp() async {
     try {
       await fetchPendingSurveys();
+      _updateAvailableSurvey();
     } catch (e) {
       print('Error initializing app: $e');
     }
@@ -51,26 +53,28 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  bool _isSurveyAvailable(int surveyNumber) {
+  /// Determine which survey is available right now
+  void _updateAvailableSurvey() {
     DateTime now = DateTime.now();
     int currentHour = now.hour;
 
-    switch (surveyNumber) {
-      case 1:
-        return currentHour >= 8 && currentHour < 10;
-      case 2:
-        return currentHour >= 12 && currentHour < 14;
-      case 3:
-        return currentHour >= 16 && currentHour < 18;
-      case 4:
-        return currentHour >= 20 && currentHour < 22;
-      default:
-        return false;
+    if (currentHour >= 8 && currentHour < 10) {
+      _availableSurvey = 1;
+    } else if (currentHour >= 12 && currentHour < 13) {
+      _availableSurvey = 2;
+    } else if (currentHour >= 14 && currentHour < 18) {
+      _availableSurvey = 3;
+    } else if (currentHour >= 20 && currentHour < 22) {
+      _availableSurvey = 4;
+    } else {
+      _availableSurvey = null; // No surveys available
     }
+
+    setState(() {}); // Update UI
   }
 
   void _startSurvey(int surveyNumber) {
-    if (_isSurveyAvailable(surveyNumber)) {
+    if (_availableSurvey == surveyNumber) {
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -80,18 +84,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Survey is only available during its designated time slot!",
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return CalendarControllerProvider(
@@ -106,26 +101,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 onCellTap: (events, date) {
                   setState(() {
                     _selectedDate = date;
+                    _updateAvailableSurvey(); // Update available survey when date changes
                   });
                 },
               ),
             ),
             Expanded(
               flex: 1,
-              child: ListView.builder(
-                itemCount: 4,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 4.0, horizontal: 16.0),
-                    child: ElevatedButton(
-                      onPressed: () => _startSurvey(index + 1),
-                      child: Text(
-                        'EMA Survey ${index + 1} - ${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
+              child: Center(
+                child: _availableSurvey != null
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 8.0, horizontal: 16.0),
+                        child: ElevatedButton(
+                          onPressed: () => _startSurvey(_availableSurvey!),
+                          child: Text(
+                            'EMA Survey $_availableSurvey - ${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
+                          ),
+                        ),
+                      )
+                    : const Text(
+                        'No survey available at this time.',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                       ),
-                    ),
-                  );
-                },
               ),
             ),
           ],
