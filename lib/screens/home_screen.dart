@@ -1,3 +1,4 @@
+import 'package:ema_survey_app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:calendar_view/calendar_view.dart';
 import 'survey_screen.dart';
@@ -17,6 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationService.requestIOSPermissions();
     _initializeApp();
   }
 
@@ -108,47 +110,66 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Expanded(
               flex: 1,
-              child: Center(
-                child: _availableSurvey != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: GestureDetector(
-                          onTap: () => _startSurvey(_availableSurvey!),
-                          child: Container(
-                            width: 220,
-                            height: 60,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Colors.blue, Colors.lightBlueAccent],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  spreadRadius: 2,
-                                  offset: Offset(0, 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _availableSurvey != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: GestureDetector(
+                            onTap: () => _startSurvey(_availableSurvey!),
+                            child: Container(
+                              width: 220,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Colors.blue, Colors.lightBlueAccent],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
-                              ],
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              'EMA Survey $_availableSurvey',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                'EMA Survey $_availableSurvey',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
+                        )
+                      : const Text(
+                          'No survey available at this time.',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         ),
-                      )
-                    : const Text(
-                        'No survey available at this time.',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                      ),
+
+                  // ✅ Test Notification Button
+                  SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await NotificationService.scheduleSurveyNotification(
+                        id: 99,
+                        title: "Test Notification",
+                        body: "This is a test notification!",
+                        hour: DateTime.now().hour,
+                        minute: DateTime.now().minute + 1, // ✅ 1 min later
+                      );
+                      print("📢 Test notification scheduled.");
+                    },
+                    child: Text("Send Test Notification"),
+                  ),
+                ],
               ),
             ),
           ],

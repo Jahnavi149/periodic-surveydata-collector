@@ -1,9 +1,12 @@
+import 'package:ema_survey_app/services/notification_service.dart';
+import 'package:ema_survey_app/services/survey_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:calendar_view/calendar_view.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/signup_screen.dart';
-import 'screens/survey_screen.dart'; // Import SurveyScreen
+import 'screens/survey_screen.dart';
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,6 +14,10 @@ void main() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   bool isFirstTime = prefs.getBool('is_first_time') ?? true;
   String? userId = prefs.getString('user_id');
+
+  await NotificationService.init();
+  await NotificationService.requestIOSPermissions();
+  await NotificationService.scheduleDailySurveyNotifications();
 
   runApp(
     CalendarControllerProvider(
@@ -29,6 +36,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false, // Hide debug banner
       title: 'Ema Survey App',
       theme: ThemeData(

@@ -175,9 +175,6 @@ Future<void> handleSurveyResult(
   };
   String surveyTime = surveyTimes[surveyNumber] ?? "unknown";
 
-  // Cancel notifications when survey is completed
-  await NotificationService.cancelSurveyNotifications(surveyNumber);
-
   print(
       "Survey completed: $surveyTime with ${result.results.length} responses.");
 
