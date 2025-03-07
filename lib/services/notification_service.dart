@@ -79,13 +79,13 @@ class NotificationService {
   /// ✅ Schedules survey notifications at 8 AM, 12 PM, 4 PM, and 8 PM daily
   static Future<void> scheduleDailySurveyNotifications() async {
     await scheduleSurveyNotification(
-        id: 1, title: "Morning Survey", body: "Time for your morning survey!", hour: 8, minute: 0);
+        id: 1, title: "🌞 Good Morning!", body: "⏰ Time for your morning survey!", hour: 8, minute: 0);
     await scheduleSurveyNotification(
-        id: 2, title: "Midday Survey", body: "Time for your midday survey!", hour: 12, minute: 0);
+        id: 2, title: "🍽️ Midday Survey", body: "Please complete your midday survey!", hour: 12, minute: 0);
     await scheduleSurveyNotification(
-        id: 3, title: "Afternoon Survey", body: "Time for your afternoon survey!", hour: 16, minute: 0);
+        id: 3, title: "🌆 Afternoon Survey", body: "Time for your afternoon survey!", hour: 16, minute: 0);
     await scheduleSurveyNotification(
-        id: 4, title: "Evening Survey", body: "Time for your evening survey!", hour: 20, minute: 0);
+        id: 4, title: "🌙 End Day Survey", body: "Please take a moment to complete your end of the day survey!", hour: 20, minute: 0);
   }
 
   /// ✅ Helper function to schedule individual survey notification
@@ -119,16 +119,18 @@ class NotificationService {
     print("✅ Scheduled notification: $title at $hour:$minute");
   }
 
-  /// ✅ Get the next scheduled time for a notification
   static tz.TZDateTime _nextInstance(int hour, int minute) {
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+
+    // ✅ Ensure notifications are scheduled in the correct local time
     tz.TZDateTime scheduledDate =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+        tz.TZDateTime.from(DateTime(now.year, now.month, now.day, hour, minute), tz.local);
 
     if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(Duration(days: 1)); // Move to next day
+      scheduledDate = scheduledDate.add(Duration(days: 1)); // Move to next day if past time
     }
 
+    print("📅 Next notification scheduled at: $scheduledDate (Local Time)");
     return scheduledDate;
   }
 
