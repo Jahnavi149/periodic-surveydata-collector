@@ -133,10 +133,4 @@ class NotificationService {
     print("📅 Next notification scheduled at: $scheduledDate (Local Time)");
     return scheduledDate;
   }
-
-  /// ✅ Cancels all scheduled notifications
-  static Future<void> cancelAllNotifications() async {
-    await _notificationsPlugin.cancelAll();
-    print("🛑 All survey notifications canceled.");
-  }
 }

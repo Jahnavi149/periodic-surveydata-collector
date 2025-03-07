@@ -1,19 +1,25 @@
 import 'package:ema_survey_app/services/notification_service.dart';
-import 'package:ema_survey_app/services/survey_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:calendar_view/calendar_view.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/survey_screen.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  tz.initializeTimeZones();
 
   SharedPreferences prefs = await SharedPreferences.getInstance();
   bool isFirstTime = prefs.getBool('is_first_time') ?? true;
   String? userId = prefs.getString('user_id');
+
+  if (await Permission.notification.isDenied) {
+    await Permission.notification.request();
+  }
 
   await NotificationService.init();
   await NotificationService.requestIOSPermissions();

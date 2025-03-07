@@ -10,7 +10,6 @@ import 'package:ema_survey_app/surveys/end_of_day_survey.dart'
     as end_of_day_survey;
 import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
 import 'package:ema_survey_app/surveys/stress_survey.dart' as stress_survey;
-import 'package:ema_survey_app/services/notification_service.dart';
 
 /// Returns a survey task based on the provided survey number.
 Task getSurveyTask(int surveyNumber) {
