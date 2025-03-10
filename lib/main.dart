@@ -1,3 +1,4 @@
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:ema_survey_app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,7 +22,9 @@ void main() async {
     await Permission.notification.request();
   }
 
+  await AndroidAlarmManager.initialize();
   await NotificationService.init();
+  await NotificationService.requestPermissions(); 
   await NotificationService.requestIOSPermissions();
   await NotificationService.scheduleDailySurveyNotifications();
 

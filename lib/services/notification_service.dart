@@ -1,22 +1,27 @@
+import 'dart:io';
 import 'package:ema_survey_app/screens/survey_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/material.dart';
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-// Global navigator key for navigation from notifications
+/// ✅ Global navigator key for handling notification taps
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
+  static const MethodChannel _channel = MethodChannel('notification_channel');
 
+  /// ✅ Initialize Notifications (Call in `main.dart`)
   static Future<void> init() async {
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final DarwinInitializationSettings iosSettings =
-        DarwinInitializationSettings(
+    final DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
@@ -30,22 +35,57 @@ class NotificationService {
     await _notificationsPlugin.initialize(
       settings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        // ✅ Handle foreground notification tap (Android & iOS)
         _handleNotificationTap(response.payload);
       },
-      onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationTap, // ✅ Use top-level function
+      onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationTap,
     );
 
     tz.initializeTimeZones();
+
+    // ✅ Ensure exact alarm permissions (Android 12+)
+    if (Platform.isAndroid) {
+      await requestPermissions();
+    }
+
+    // ✅ Request iOS notification permissions
+    if (Platform.isIOS) {
+      await requestIOSPermissions();
+    }
   }
 
-  /// ✅ Top-Level Background Notification Handler (Fix for iOS background notifications)
-  static void onBackgroundNotificationTap(NotificationResponse response) {
-    print("🔔 Background notification tapped: ${response.payload}");
-    _handleNotificationTap(response.payload);
+  /// ✅ Request Permissions for Notifications & Exact Alarms (Android 12+)
+  static Future<void> requestPermissions() async {
+    if (Platform.isAndroid) {
+      final bool granted = await AndroidAlarmManager.initialize();
+
+      if (!granted) {
+        print("❌ Exact alarm permission denied.");
+      } else {
+        print("✅ Exact alarm permission granted.");
+      }
+
+      // ✅ Request notification permission (Android 13+)
+      if (await Permission.notification.isDenied) {
+        await Permission.notification.request();
+      }
+    }
   }
 
-  /// ✅ Handles notification tap (Navigates to SurveyScreen)
+  /// ✅ Request iOS Notification Permissions
+  static Future<void> requestIOSPermissions() async {
+    final iosPlugin = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+
+    await iosPlugin?.requestPermissions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    print("✅ iOS Notification Permissions Requested.");
+  }
+
+  /// ✅ Handle notification taps (Navigates to SurveyScreen)
   static void _handleNotificationTap(String? payload) {
     if (payload != null && payload.isNotEmpty) {
       int surveyId = int.tryParse(payload) ?? 1;
@@ -64,31 +104,25 @@ class NotificationService {
     }
   }
 
-  /// ✅ Request iOS permissions (Call this in `main.dart`)
-  static Future<void> requestIOSPermissions() async {
-    final iosPlugin = _notificationsPlugin
-        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-
-    await iosPlugin?.requestPermissions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+  /// ✅ Background Notification Tap Handler (Fix for iOS)
+  static void onBackgroundNotificationTap(NotificationResponse response) {
+    print("🔔 Background notification tapped: ${response.payload}");
+    _handleNotificationTap(response.payload);
   }
 
-  /// ✅ Schedules survey notifications at 8 AM, 12 PM, 4 PM, and 8 PM daily
+  /// ✅ Schedules daily survey notifications (8 AM, 12 PM, 4 PM, 8 PM)
   static Future<void> scheduleDailySurveyNotifications() async {
     await scheduleSurveyNotification(
-        id: 1, title: "🌞 Good Morning!", body: "⏰ Time for your morning survey!", hour: 8, minute: 0);
+      id: 1, title: "🌞 Good Morning!", body: "⏰ Time for your morning survey!", hour: 8, minute: 0);
     await scheduleSurveyNotification(
-        id: 2, title: "🍽️ Midday Survey", body: "Please complete your midday survey!", hour: 12, minute: 0);
+      id: 2, title: "🍽️ Midday Survey", body: "Please complete your midday survey!", hour: 12, minute: 0);
     await scheduleSurveyNotification(
-        id: 3, title: "🌆 Afternoon Survey", body: "Time for your afternoon survey!", hour: 16, minute: 0);
+      id: 3, title: "🌆 Afternoon Survey", body: "Time for your afternoon survey!", hour: 16, minute: 0);
     await scheduleSurveyNotification(
-        id: 4, title: "🌙 End Day Survey", body: "Please take a moment to complete your end of the day survey!", hour: 20, minute: 0);
+      id: 4, title: "🌙 End Day Survey", body: "Please take a moment to complete your end of the day survey!", hour: 20, minute: 0);
   }
 
-  /// ✅ Helper function to schedule individual survey notification
+  /// ✅ Helper function to schedule individual notifications
   static Future<void> scheduleSurveyNotification({
     required int id,
     required String title,
@@ -96,11 +130,13 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
+    final tz.TZDateTime scheduledTime = _nextInstance(hour, minute);
+
     await _notificationsPlugin.zonedSchedule(
       id,
       title,
       body,
-      _nextInstance(hour, minute),
+      scheduledTime,
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'survey_channel',
@@ -113,24 +149,46 @@ class NotificationService {
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time, // ✅ Ensures daily repetition
-      payload: id.toString(), // ✅ Stores survey ID for navigation
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: id.toString(),
     );
-    print("✅ Scheduled notification: $title at $hour:$minute");
+
+    print("✅ Scheduled notification: $title at ${scheduledTime.toLocal()}");
   }
 
+  /// ✅ Ensure notifications are scheduled in the correct local timezone (Fix for iOS)
   static tz.TZDateTime _nextInstance(int hour, int minute) {
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
-
-    // ✅ Ensure notifications are scheduled in the correct local time
-    tz.TZDateTime scheduledDate =
-        tz.TZDateTime.from(DateTime(now.year, now.month, now.day, hour, minute), tz.local);
+    tz.TZDateTime scheduledDate = tz.TZDateTime.from(
+      DateTime(now.year, now.month, now.day, hour, minute),
+      tz.local,
+    );
 
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(Duration(days: 1)); // Move to next day if past time
     }
 
-    print("📅 Next notification scheduled at: $scheduledDate (Local Time)");
+    print("📅 Next notification scheduled at: ${scheduledDate.toLocal()} (Local Time)");
     return scheduledDate;
   }
+
+  /// ✅ Cancels all notifications
+  static Future<void> cancelAllNotifications() async {
+    await _notificationsPlugin.cancelAll();
+    print("🛑 All survey notifications canceled.");
+  }
+
+  /// ✅ Reschedule all notifications (Called after reboot)
+  static Future<void> rescheduleNotifications() async {
+    await scheduleDailySurveyNotifications();
+  }
+}
+
+/// ✅ Handles platform channel communication (For Reboot Handling)
+void main() {
+  NotificationService._channel.setMethodCallHandler((call) async {
+    if (call.method == "rescheduleNotifications") {
+      await NotificationService.rescheduleNotifications();
+    }
+  });
 }
