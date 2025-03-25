@@ -14,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedDate = DateTime.now();
   int? _availableSurvey; // Stores the currently available survey number
+  bool _isSurveyUploaded = false;
 
   @override
   void initState() {
@@ -25,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _initializeApp() async {
     try {
       await fetchPendingSurveys();
-      _updateAvailableSurvey();
+      await _updateAvailableSurvey();
     } catch (e) {
       print('Error initializing app: $e');
     }
@@ -56,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Determine which survey is available right now
-  void _updateAvailableSurvey() {
+  Future<void> _updateAvailableSurvey() async {
     DateTime now = DateTime.now();
     int currentHour = now.hour;
 
@@ -69,15 +70,26 @@ class _HomeScreenState extends State<HomeScreen> {
     } else if (currentHour >= 20 && currentHour < 22) {
       _availableSurvey = 4;
     } else {
-      _availableSurvey = null; // No surveys available
+      _availableSurvey = null;
     }
 
-    setState(() {}); // Update UI
+    if (_availableSurvey != null) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      bool isUploaded = prefs.getBool('survey_uploaded_$_availableSurvey') ?? false;
+
+      setState(() {
+        _isSurveyUploaded = isUploaded; // ✅ Ensure UI updates correctly
+      });
+    } else {
+      setState(() {
+        _isSurveyUploaded = false; // ✅ Reset if no survey is available
+      });
+    }
   }
 
-  void _startSurvey(int surveyNumber) {
-    if (_availableSurvey == surveyNumber) {
-      Navigator.push(
+  void _startSurvey(int surveyNumber) async {
+    if (_availableSurvey == surveyNumber && !_isSurveyUploaded) {
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => SurveyScreen(
@@ -86,6 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
+
+      // ✅ Refresh available survey status after returning from survey screen
+      await _updateAvailableSurvey();
     }
   }
 
@@ -117,16 +132,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? Padding(
                           padding: const EdgeInsets.all(16.0),
                           child: GestureDetector(
-                            onTap: () => _startSurvey(_availableSurvey!),
+                            onTap: _isSurveyUploaded ? null : () => _startSurvey(_availableSurvey!),
                             child: Container(
                               width: 220,
                               height: 60,
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Colors.blue, Colors.lightBlueAccent],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
+                                color: _isSurveyUploaded ? Colors.grey : Colors.blue,
                                 borderRadius: BorderRadius.circular(30),
                                 boxShadow: [
                                   BoxShadow(
@@ -138,13 +149,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                               alignment: Alignment.center,
-                              child: Text(
-                                'EMA Survey $_availableSurvey',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'EMA Survey $_availableSurvey',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (_isSurveyUploaded) // ✅ Add green tick
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 8),
+                                      child: Icon(Icons.check_circle, color: Colors.green, size: 24),
+                                    ),
+                                ],
                               ),
                             ),
                           ),

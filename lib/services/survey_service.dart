@@ -219,7 +219,7 @@ Future<void> handleSurveyResult(
 
   // Send to server
   bool uploadSuccess = await sendSurveyResponse(
-      userId, selectedDate.toIso8601String(), surveyTime, formattedResponse);
+      userId, selectedDate.toIso8601String(), surveyNumber, surveyTime, formattedResponse);
 
   if (!uploadSuccess) {
     print("Upload failed. Retrying later.");
@@ -236,25 +236,28 @@ Future<void> handleSurveyResult(
 
 /// Sends the survey response to the server.
 Future<bool> sendSurveyResponse(
-    String username, String date, String time, String response) async {
+    String username, String date, int surveyNumber, String time, String response) async {
   final url = Uri.parse('$baseUrl/send_survey_response/');
 
   try {
     var res = await http.post(
       url,
-      headers: {
-        'Content-Type': 'application/json', // Ensure backend knows it's JSON
-      },
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'username': username,
         'survey_date': date,
         'survey_time': time,
-        'response': response, // Already formatted JSON string
+        'response': response,
       }),
     );
 
     if (res.statusCode == 200) {
       print('✅ Survey response submitted successfully.');
+
+      // ✅ Store successful upload in SharedPreferences
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('survey_uploaded_$surveyNumber', true);
+
       return true;
     } else {
       print('❌ Failed to submit survey response: ${res.body}');
@@ -275,13 +278,44 @@ Future<void> saveSurveyLocally(String userId, int surveyNumber,
 }
 
 /// Checks for pending survey responses and uploads them.
+/// Checks for pending survey responses and uploads them if the internet is available.
 Future<void> checkAndUploadPendingFiles() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('user_id');
+
+  if (userId == null) {
+    print("⚠️ User ID not found. Cannot upload pending surveys.");
+    return;
+  }
+
   for (int i = 1; i <= 4; i++) {
+    // ✅ Check if already uploaded
+    bool isUploaded = prefs.getBool('survey_uploaded_$i') ?? false;
+    if (isUploaded) {
+      print("✅ Survey $i already uploaded. Skipping...");
+      continue;
+    }
+
+    // Retrieve pending survey response
     String? response = prefs.getString('pending_survey_$i');
     if (response != null) {
-      bool uploaded = await sendSurveyResponse("1234", "", "", response);
-      if (uploaded) prefs.remove('pending_survey_$i');
+      print("📤 Uploading pending survey $i...");
+
+      // Extracting survey date and time if stored (assuming it was saved earlier)
+      String? surveyDate = prefs.getString('pending_survey_date_$i') ?? "";
+      String? surveyTime = prefs.getString('pending_survey_time_$i') ?? "";
+
+      bool uploaded = await sendSurveyResponse(userId, surveyDate, i, surveyTime, response);
+      
+      if (uploaded) {
+        print("✅ Survey $i uploaded successfully. Removing from local storage.");
+        prefs.remove('pending_survey_$i'); // ✅ Delete pending response
+        prefs.remove('pending_survey_date_$i'); // ✅ Remove stored date
+        prefs.remove('pending_survey_time_$i'); // ✅ Remove stored time
+        prefs.setBool('survey_uploaded_$i', true); // ✅ Mark as uploaded
+      } else {
+        print("❌ Failed to upload Survey $i. Will retry later.");
+      }
     }
   }
 }
