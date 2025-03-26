@@ -115,9 +115,9 @@ class NotificationService {
     await scheduleSurveyNotification(
       id: 1, title: "🌞 Good Morning!", body: "Please complete your EMA surveys today. Remember to wear and charge your wristband, mark stress events, and earn up to \$125 after completing your participation in the study.", hour: 8, minute: 0);
     await scheduleSurveyNotification(
-      id: 2, title: "🍽️ Midday Survey", body: "Please complete your midday survey!", hour: 12, minute: 0);
+      id: 2, title: "🍽️ Afternoon Survey 1", body: "Please complete your midday survey!", hour: 12, minute: 0);
     await scheduleSurveyNotification(
-      id: 3, title: "🌆 Afternoon Survey", body: "Time for your afternoon survey!", hour: 16, minute: 0);
+      id: 3, title: "🌆 Afternoon Survey 2", body: "Time for your afternoon survey!", hour: 16, minute: 0);
     await scheduleSurveyNotification(
       id: 4, title: "🌙 End Day Survey", body: "Thanks for participating in the CalmiFy study today! As you end the day, please remember to take the final EMA survey for today and make sure your wristband is charged and ready to go for tomorrow!", hour: 20, minute: 0);
   }

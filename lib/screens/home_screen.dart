@@ -73,7 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_availableSurvey != null) {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      bool isUploaded = prefs.getBool('survey_uploaded_$_availableSurvey') ?? false;
+      String todayKey = 'survey_uploaded_${_availableSurvey}_${DateTime.now().toIso8601String().substring(0, 10)}';
+      bool isUploaded = prefs.getBool(todayKey) ?? false;
 
       setState(() {
         _isSurveyUploaded = isUploaded;
@@ -130,39 +131,55 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.all(16.0),
                           child: GestureDetector(
                             onTap: _isSurveyUploaded ? null : () => _startSurvey(_availableSurvey!),
-                            child: Container(
-                              width: 220,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: _isSurveyUploaded ? Colors.grey : Colors.blue,
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 10,
-                                    spreadRadius: 2,
-                                    offset: Offset(0, 4),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                              child: IntrinsicWidth(
+                                child: Container(
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    color: _isSurveyUploaded ? Colors.grey : Colors.blue,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 10,
+                                        spreadRadius: 2,
+                                        offset: Offset(0, 4),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'EMA Survey $_availableSurvey',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Flexible(
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 12.0),
+                                          child: Text(
+                                            _availableSurvey == 1
+                                                ? 'Morning Survey'
+                                                : _availableSurvey == 2
+                                                    ? 'Afternoon Survey 1'
+                                                    : _availableSurvey == 3
+                                                        ? 'Afternoon Survey 2'
+                                                        : 'Evening Survey',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      if (_isSurveyUploaded)
+                                        const Padding(
+                                          padding: EdgeInsets.only(left: 8),
+                                          child: Icon(Icons.check_circle, color: Colors.green, size: 24),
+                                        ),
+                                    ],
                                   ),
-                                  if (_isSurveyUploaded)
-                                    const Padding(
-                                      padding: EdgeInsets.only(left: 8),
-                                      child: Icon(Icons.check_circle, color: Colors.green, size: 24),
-                                    ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
