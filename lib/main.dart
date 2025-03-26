@@ -9,6 +9,7 @@ import 'screens/signup_screen.dart';
 import 'screens/survey_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
@@ -28,7 +29,7 @@ void main() async {
     await AndroidAlarmManager.initialize();
   }
   await NotificationService.init();
-  await NotificationService.requestPermissions(); 
+  await NotificationService.requestPermissions();
   await NotificationService.requestIOSPermissions();
   await NotificationService.scheduleDailySurveyNotifications();
 
@@ -44,21 +45,22 @@ class MyApp extends StatelessWidget {
   final bool isFirstTime;
   final String? userId;
 
-  const MyApp({required this.isFirstTime, required this.userId, Key? key}) : super(key: key);
+  const MyApp({required this.isFirstTime, required this.userId, Key? key})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false, // Hide debug banner
-      title: 'Ema Survey App',
+      title: 'CalmiFy - Stress User Study',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
       home: isFirstTime
           ? SignUpScreen()
           : WelcomeScreen(userId: userId ?? 'User'),
-      
+
       // ✅ Add onGenerateRoute for deep linking
       onGenerateRoute: (settings) {
         Uri uri = Uri.parse(settings.name ?? "");
