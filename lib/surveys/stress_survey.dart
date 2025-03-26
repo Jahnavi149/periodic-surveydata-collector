@@ -71,13 +71,14 @@ List<survey_kit.Step> getStressSurveySteps(
           survey_kit.TextChoice(text: 'Yes', value: 'yes'),
           survey_kit.TextChoice(text: 'No', value: 'no'),
           survey_kit.TextChoice(
-              text: 'I cant remember', value: 'cant_remember'),
+              text: "I can't remember", value: 'cant_remember'),
         ],
       ),
     ),
     survey_kit.QuestionStep(
       stepIdentifier: survey_kit.StepIdentifier(id: 'music_effect'),
-      title: 'How much did the music help you?',
+      title:
+          'How much did the music help you? (0 = Not at all, 10 = Very much)',
       answerFormat: survey_kit.ScaleAnswerFormat(
         maximumValue: 10,
         minimumValue: 0,
@@ -102,7 +103,8 @@ List<survey_kit.Step> getStressSurveySteps(
     ),
     survey_kit.QuestionStep(
       stepIdentifier: survey_kit.StepIdentifier(id: 'stress_resolution'),
-      title: 'How well can you deal with the problem now?',
+      title:
+          'How well can you deal with the problem now? (0 = Not at all, 10 = Very much)',
       answerFormat: survey_kit.ScaleAnswerFormat(
         maximumValue: 10,
         minimumValue: 0,

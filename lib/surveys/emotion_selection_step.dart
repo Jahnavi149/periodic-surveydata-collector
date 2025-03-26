@@ -82,7 +82,7 @@ class _EmotionSelectionWidgetState
     return flutter.Column(
       children: [
         flutter.Text(
-          "Tap on the image to select your emotion:",
+          "You can tap anywhere on the grid. Use the emotions named in the four quadrants to guide your choice:",
           style: flutter.TextStyle(
               fontSize: 18, fontWeight: flutter.FontWeight.bold),
         ),

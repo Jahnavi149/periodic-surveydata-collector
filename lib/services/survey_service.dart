@@ -44,6 +44,8 @@ Task getSurveyTask(int surveyNumber) {
 
   // Ensure we have the correct step identifiers
   StepIdentifier tsMeetId = StepIdentifier(id: 'TSmeet');
+  StepIdentifier tsTypeId = StepIdentifier(id: 'TStype');
+  StepIdentifier tsUsefulId = StepIdentifier(id: 'TS_useful');
   StepIdentifier dayMeaningfulId = StepIdentifier(id: 'Day_meaningful');
 
   // Navigation rule: If user selects "No" for 'TSmeet', skip to 'Day_meaningful'
@@ -53,6 +55,18 @@ Task getSurveyTask(int surveyNumber) {
       resultToStepIdentifierMapper: (input) {
         if (input == 'no') {
           return dayMeaningfulId; // Skip all other questions and go to 'Day_meaningful'
+        }
+        return null; // Continue normally
+      },
+    ),
+  );
+
+  task.addNavigationRule(
+    forTriggerStepIdentifier: tsTypeId,
+    navigationRule: ConditionalNavigationRule(
+      resultToStepIdentifierMapper: (input) {
+        if (input == 'AA' || input == 'NA') {
+          return tsUsefulId; // Skip all other questions and go to 'Day_meaningful'
         }
         return null; // Continue normally
       },
