@@ -2,7 +2,7 @@ import 'package:ema_survey_app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:calendar_view/calendar_view.dart';
 import 'survey_screen.dart';
-import 'package:ema_survey_app/config/api_config.dart'; // Import baseUrl
+import 'package:ema_survey_app/config/api_config.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +13,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedDate = DateTime.now();
-  int? _availableSurvey; // Stores the currently available survey number
+  int? _availableSurvey;
   bool _isSurveyUploaded = false;
 
   @override
@@ -32,7 +32,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Fetch pending surveys
   Future<void> fetchPendingSurveys() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -56,7 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Determine which survey is available right now
   Future<void> _updateAvailableSurvey() async {
     DateTime now = DateTime.now();
     int currentHour = now.hour;
@@ -78,11 +76,11 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isUploaded = prefs.getBool('survey_uploaded_$_availableSurvey') ?? false;
 
       setState(() {
-        _isSurveyUploaded = isUploaded; // ✅ Ensure UI updates correctly
+        _isSurveyUploaded = isUploaded;
       });
     } else {
       setState(() {
-        _isSurveyUploaded = false; // ✅ Reset if no survey is available
+        _isSurveyUploaded = false;
       });
     }
   }
@@ -99,7 +97,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
-      // ✅ Refresh available survey status after returning from survey screen
       await _updateAvailableSurvey();
     }
   }
@@ -118,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onCellTap: (events, date) {
                   setState(() {
                     _selectedDate = date;
-                    _updateAvailableSurvey(); // Update available survey when date changes
+                    _updateAvailableSurvey();
                   });
                 },
               ),
@@ -160,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  if (_isSurveyUploaded) // ✅ Add green tick
+                                  if (_isSurveyUploaded)
                                     const Padding(
                                       padding: EdgeInsets.only(left: 8),
                                       child: Icon(Icons.check_circle, color: Colors.green, size: 24),
@@ -174,22 +171,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           'No survey available at this time.',
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         ),
-
-                  // ✅ Test Notification Button
-                  SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () async {
-                      await NotificationService.scheduleSurveyNotification(
-                        id: 99,
-                        title: "Test Notification",
-                        body: "This is a test notification!",
-                        hour: DateTime.now().hour,
-                        minute: DateTime.now().minute + 1, // ✅ 1 min later
-                      );
-                      print("📢 Test notification scheduled.");
-                    },
-                    child: Text("Send Test Notification"),
-                  ),
                 ],
               ),
             ),
