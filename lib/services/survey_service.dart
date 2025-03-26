@@ -242,7 +242,9 @@ Future<bool> sendSurveyResponse(
 
       // ✅ Store successful upload in SharedPreferences
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('survey_uploaded_$surveyNumber', true);
+      // Mark survey as uploaded for today's date
+      String todayKey = 'survey_uploaded_${surveyNumber}_${DateTime.now().toIso8601String().substring(0, 10)}';
+      await prefs.setBool(todayKey, true);
 
       return true;
     } else {
