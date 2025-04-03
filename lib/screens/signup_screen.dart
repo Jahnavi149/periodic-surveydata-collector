@@ -13,38 +13,39 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _userIdController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController(); // Added password controller
 
-  Future<void> registerUser(String username, String password) async { // Updated to accept password
-    final url = Uri.parse('$baseUrl/register_user/');  // Updated URL
-
-    final response = await http.post(
-      url,
-      body: {'username': username, 'password': password}, // Sending password
-    );
+  Future<bool> validateUser(String username, String password) async {
+    final url = Uri.parse('$baseUrl/validate_user/');
+    final response = await http.post(url, body: {
+      'username': username,
+      'password': password,
+    });
 
     if (response.statusCode == 200) {
-      print('User registered successfully');
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setString('user_id', username);
-    } else if (response.statusCode == 400) {
-      print('User already registered');
-    } else {
-      print('Failed to register user: ${response.body}');
+      final isValid = response.body.contains('"valid":true');
+      return isValid;
     }
+    return false;
   }
 
   Future<void> _saveUserId() async {
-    if (_userIdController.text.isNotEmpty && _passwordController.text.isNotEmpty) { // Check if password is not empty
-      await registerUser(_userIdController.text, _passwordController.text);  // Register user before saving
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString('user_id', _userIdController.text);
-      await prefs.setBool('is_first_time', false);
+    if (_userIdController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
+      bool isValid = await validateUser(_userIdController.text, _passwordController.text);
+      if (isValid) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user_id', _userIdController.text);
+        await prefs.setBool('is_first_time', false);
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => WelcomeScreen(userId: _userIdController.text),
-        ),
-      );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => WelcomeScreen(userId: _userIdController.text),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Invalid User ID or Password')),
+        );
+      }
     }
   }
 
