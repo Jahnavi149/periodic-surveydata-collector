@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'welcome_screen.dart';
@@ -21,8 +23,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     if (response.statusCode == 200) {
-      final isValid = response.body.contains('"valid":true');
-      return isValid;
+      final data = jsonDecode(response.body);
+      return data['valid'] == true;
     }
     return false;
   }
