@@ -13,7 +13,8 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _userIdController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController(); // Added password controller
+  final TextEditingController _passwordController =
+      TextEditingController(); // Added password controller
 
   Future<bool> validateUser(String username, String password) async {
     final url = Uri.parse('$baseUrl/validate_user/');
@@ -30,8 +31,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _saveUserId() async {
-    if (_userIdController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
-      bool isValid = await validateUser(_userIdController.text, _passwordController.text);
+    if (_userIdController.text.isNotEmpty &&
+        _passwordController.text.isNotEmpty) {
+      bool isValid =
+          await validateUser(_userIdController.text, _passwordController.text);
       if (isValid) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString('user_id', _userIdController.text);
@@ -54,7 +57,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Sign Up')),
+      appBar: AppBar(title: Text('Login')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -63,7 +66,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _userIdController,
               decoration: InputDecoration(labelText: 'Enter User ID'),
             ),
-            TextField( // Added password TextField
+            TextField(
+              // Added password TextField
               controller: _passwordController,
               decoration: InputDecoration(labelText: 'Enter Password'),
               obscureText: true,
