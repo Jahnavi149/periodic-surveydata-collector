@@ -191,6 +191,8 @@ Future<void> handleSurveyResult(
   print(
       "Survey completed: $surveyTime with ${result.results.length} responses.");
 
+
+  // Now the surveys are completed and the results are in hand.
   // Process responses and filter out non-survey related entries
   List<Map<String, String>> responses = [];
 
@@ -209,7 +211,7 @@ Future<void> handleSurveyResult(
         continue;
       }
 
-      responses.add({"question": questionId, "answer": answer});
+      responses.add({"question": questionId, "answer": answer}); // Question answer pairs are added to the responses list. for making a JSON array.
     }
   }
 
@@ -292,7 +294,7 @@ Future<void> checkAndUploadPendingFiles() async {
 
   for (int i = 1; i <= 4; i++) {
     // ✅ Check if already uploaded
-    bool isUploaded = prefs.getBool('survey_uploaded_$i') ?? false;
+    bool isUploaded = prefs.getBool('survey_uploaded_$i') ?? false; // why two question marks? By default it is False. Otherwise, gets the value from shared preferences..
     if (isUploaded) {
       print("✅ Survey $i already uploaded. Skipping...");
       continue;

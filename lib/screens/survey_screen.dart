@@ -4,8 +4,8 @@ import 'package:survey_kit/survey_kit.dart';
 import '../services/survey_service.dart' as survey_service;
 
 class SurveyScreen extends StatefulWidget {
-  final int surveyNumber;
-  final DateTime selectedDate;
+  final int surveyNumber; // 1 for morning survey, 2 for afternoon survey 1, 3 for afternoon survey 2, 4 for evening survey.
+  final DateTime selectedDate; // Date of the survey. The user is not allowed to change the date selection.
 
   SurveyScreen({
     required this.surveyNumber,
@@ -17,8 +17,8 @@ class SurveyScreen extends StatefulWidget {
 }
 
 class _SurveyScreenState extends State<SurveyScreen> {
-  final SurveyController surveyController = SurveyController();
-  bool isMainSurveyCompleted = false;
+  final SurveyController surveyController = SurveyController(); // Controller for the survey. 
+  bool isMainSurveyCompleted = false; // Flag to check if the main survey is completed. If true, the stress survey will be shown.
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +26,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
       body: Container(
         key: ValueKey(isMainSurveyCompleted), // Forces UI rebuild
         child: SurveyKit(
-          onResult: (SurveyResult result) async {
-            if (!isMainSurveyCompleted) {
+          onResult: (SurveyResult result) async { // the result variable has the survey responses.
+            if (!isMainSurveyCompleted) { //the main survey is not completed, then the main survey will be shown.
               print(
                   "SurveyKit !isMainSurveyCompleted returned ${result.results.length} results");
               for (var r in result.results) {
@@ -40,7 +40,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
                   isMainSurveyCompleted = true;
                 });
               });
-            } else {
+            } else { // the main survey is completed, then the stress survey will be shown.
               print("SurveyKit returned ${result.results.length} results");
               for (var r in result.results) {
                 print("Result: ${r.runtimeType} - ${r}");
