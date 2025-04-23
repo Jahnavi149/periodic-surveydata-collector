@@ -16,7 +16,7 @@ class EmotionSelectionStep extends survey_kit.Step {
       stepIdentifier: stepIdentifier,
       surveyController: surveyController,
       onResultChange: (result) {
-        print("User clicked at: \${result.valueIdentifier}");
+        print("User clicked at: ${result.valueIdentifier}");
       },
     );
   }
@@ -58,7 +58,7 @@ class _EmotionSelectionWidgetState
     setState(() {
       selectedCoordinates = flutter.Offset(normalizedX, normalizedY);
       coordinates =
-          "X: \${normalizedX.toStringAsFixed(2)}, Y: \${normalizedY.toStringAsFixed(2)}";
+          'X: "${normalizedX.toStringAsFixed(2)}", Y: "${normalizedY.toStringAsFixed(2)}"';
     });
   }
 
